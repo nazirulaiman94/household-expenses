@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { DueList } from '../components/DueList'
 import { LineChart } from '../components/LineChart'
 import { MonthPanel } from '../components/MonthPanel'
 import { QuickAdd } from '../components/QuickAdd'
@@ -10,7 +9,7 @@ import { useApp, useLoad } from '../lib/context'
 import { addMonths, formatDay, formatMonth, monthKey, monthRange, today } from '../lib/dates'
 import { hasSampleData } from '../lib/demoStore'
 import { money, moneyRound } from '../lib/money'
-import { budgetAlerts, dueSoon, monthSeries, spendByCategory, totalsFor } from '../lib/stats'
+import { monthSeries, spendByCategory, totalsFor } from '../lib/stats'
 
 export function Overview() {
   const { household, categories, store } = useApp()
@@ -30,8 +29,8 @@ export function Overview() {
 
   const load = useLoad(async (s) => {
     const from = monthRange(addMonths(month, -11)).from
-    const [entries, recurring] = await Promise.all([s.entries(from, monthRange(month).to), s.recurring()])
-    return { entries, recurring }
+    const entries = await s.entries(from, monthRange(month).to)
+    return { entries }
   }, [month])
 
   const go = (m: string) => setParams(m === thisMonth ? {} : { m })
@@ -76,15 +75,11 @@ export function Overview() {
       )}
 
       <Loaded load={load} what="this month" rows={8}>
-        {({ entries, recurring }) => {
+        {({ entries }) => {
           const t = totalsFor(entries, month)
-          const uses = spendByCategory(entries, categories, month)
-          const budgeted = uses.filter((u) => u.category.budget)
-          const unbudgeted = uses.filter((u) => !u.category.budget && u.spent > 0)
           const series = monthSeries(entries, month, 12)
           const hasHistory = series.filter((m) => m.income || m.spent).length >= 2
           const monthEntries = entries.filter((e) => monthKey(e.date) === month)
-          const totalBudget = budgeted.reduce((a, u) => a + (u.category.budget ?? 0), 0)
           const yearSpend = new Map<string, number>()
           for (const e of entries) if (e.kind === 'expense') yearSpend.set(e.categoryId, (yearSpend.get(e.categoryId) ?? 0) + e.amount)
           const yearTotal = [...yearSpend.values()].reduce((a, b) => a + b, 0)
@@ -141,64 +136,6 @@ export function Overview() {
 
               {monthEntries.length > 0 && (
                 <>
-                  <section className="sheet" aria-labelledby="bud-h">
-                    <div className="sheet__head">
-                      <h2 id="bud-h">Budgets</h2>
-                      <Link to="/budgets" className="small">Edit budgets</Link>
-                    </div>
-                    {budgeted.length === 0 ? (
-                      <EmptyState action={<Link to="/budgets">Set monthly budgets</Link>}>No category has a monthly budget yet.</EmptyState>
-                    ) : (
-                      <table className="table budget-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Category</th>
-                            <th scope="col" className="num">Spent</th>
-                            <th scope="col" className="num hide-s">Budget</th>
-                            <th scope="col" className="num">Left</th>
-                            <th scope="col" className="budget-table__bar-h"><span className="visually-hidden">Share used</span></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {budgeted.map((u) => {
-                            const left = (u.category.budget ?? 0) - u.spent
-                            const share = u.share ?? 0
-                            return (
-                              <tr key={u.category.id} className={share > 1.0001 ? 'is-over' : share >= 0.8 ? 'is-near' : ''}>
-                                <th scope="row">{u.category.name}</th>
-                                <td className="num">{money(u.spent, cur)}</td>
-                                <td className="num hide-s">{money(u.category.budget ?? 0, cur, 0)}</td>
-                                <td className="num">{money(left, cur)}</td>
-                                <td className="budget-table__bar">
-                                  <meter min={0} max={1} low={0.8} high={0.99995} optimum={0.4} value={share > 1.0001 ? 1 : Math.min(share, 0.9999)} aria-label={`${Math.round(share * 100)}% of budget used`} />
-                                </td>
-                              </tr>
-                            )
-                          })}
-                          {unbudgeted.map((u) => (
-                            <tr key={u.category.id}>
-                              <th scope="row">{u.category.name}</th>
-                              <td className="num">{money(u.spent, cur)}</td>
-                              <td className="num muted hide-s">None</td>
-                              <td className="num" />
-                              <td />
-                            </tr>
-                          ))}
-                        </tbody>
-                        <tfoot>
-                          <tr>
-                            <th scope="row">All spending</th>
-                            <td className="num">{money(t.spent, cur)}</td>
-                            <td className="num hide-s">{money(totalBudget, cur, 0)}</td>
-                            <td className="num">{money(totalBudget - budgeted.reduce((a, u) => a + u.spent, 0), cur)}</td>
-                            <td />
-                          </tr>
-                        </tfoot>
-                      </table>
-                    )}
-
-                  </section>
-
                   <section className="sheet" aria-labelledby="latest-h">
                     <div className="sheet__head">
                       <h2 id="latest-h">Latest entries</h2>
@@ -233,7 +170,6 @@ export function Overview() {
                 </>
               )}
 
-              {month === thisMonth && <DueList due={dueSoon(recurring)} alerts={budgetAlerts(uses)} />}
 
               <section className="trend" aria-labelledby="trend-h">
                 <div className="section-head">

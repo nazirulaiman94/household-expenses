@@ -6,6 +6,9 @@ import { money } from '../lib/money'
 import { spendByCategory } from '../lib/stats'
 import type { Category, Kind } from '../lib/types'
 
+/** Budgets are paused for now (Nazirul, Nov 2026): categories only. Set to true to bring monthly budgets back. */
+const BUDGETS_ON = false
+
 function BudgetRow({ c, spent }: { c: Category; spent: number | null }) {
   const { store, household, changed } = useApp()
   const [name, setName] = useState(c.name)
@@ -51,11 +54,11 @@ function BudgetRow({ c, spent }: { c: Category; spent: number | null }) {
       {c.kind === 'expense' ? (
         <>
           <td className="num area-spent" data-label="This month">{spent !== null ? money(spent, household.currency) : ''}</td>
-          <td className="num area-budget">
+          {BUDGETS_ON && <td className="num area-budget">
             <label className="visually-hidden" htmlFor={`b-${c.id}`}>Monthly budget for {c.name}</label>
             <span className="show-s stack-label" aria-hidden="true">Monthly budget</span>
             <input id={`b-${c.id}`} className="input--inline num" inputMode="decimal" placeholder="None" value={budget} onChange={(e) => { setBudget(e.target.value); setState('idle') }} />
-          </td>
+          </td>}
         </>
       ) : (
         <td colSpan={2} />
@@ -80,7 +83,7 @@ function AddCategory() {
     const form = ev.currentTarget
     const d = new FormData(form)
     const name = String(d.get('name')).trim()
-    const raw = String(d.get('budget')).trim()
+    const raw = String(d.get('budget') ?? '').trim()
     const budget = raw ? Number(raw) : null
     const kind: Kind = 'expense'
     if (!name) return setError('Give the category a name.')
@@ -102,10 +105,12 @@ function AddCategory() {
           <label htmlFor="nc-name">Name</label>
           <input id="nc-name" name="name" autoComplete="off" />
         </div>
-        <div className="field">
-          <label htmlFor="nc-budget">Monthly budget, optional</label>
-          <input id="nc-budget" name="budget" inputMode="decimal" className="num" autoComplete="off" />
-        </div>
+        {BUDGETS_ON && (
+          <div className="field">
+            <label htmlFor="nc-budget">Monthly budget, optional</label>
+            <input id="nc-budget" name="budget" inputMode="decimal" className="num" autoComplete="off" />
+          </div>
+        )}
         <button type="submit" className="btn btn--primary">Add category</button>
       </div>
       <p className="field__help field__help--error" role="alert">{error}</p>
@@ -123,8 +128,12 @@ export function Budgets() {
   return (
     <>
       <div className="page-head">
-        <h1>Budgets</h1>
-        <p className="muted">Monthly budgets total {money(total, household.currency, 0)}. You both get an alert at 80%.</p>
+        <h1>{BUDGETS_ON ? 'Budgets' : 'Categories'}</h1>
+        <p className="muted">
+          {BUDGETS_ON
+            ? `Monthly budgets total ${money(total, household.currency, 0)}. You both get an alert at 80%.`
+            : 'The spending categories you pick from when adding an entry. Rename, add or remove them here.'}
+        </p>
       </div>
       <Loaded load={load} what="this month's spending" rows={9}>
         {(entries) => {
@@ -133,12 +142,12 @@ export function Budgets() {
             <>
               <section aria-labelledby="spend-h">
                 <h2 id="spend-h" className="table-title">Spending</h2>
-                <table className="table table--stack budgets-table">
+                <table className={`table table--stack budgets-table${BUDGETS_ON ? '' : ' budgets-table--plain'}`}>
                   <thead>
                     <tr>
                       <th scope="col">Category</th>
                       <th scope="col" className="num">This month</th>
-                      <th scope="col" className="num">Monthly budget</th>
+                      {BUDGETS_ON && <th scope="col" className="num">Monthly budget</th>}
                       <th scope="col"><span className="visually-hidden">Actions</span></th>
                     </tr>
                   </thead>

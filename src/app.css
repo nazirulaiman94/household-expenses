@@ -616,3 +616,25 @@ h1 { letter-spacing: -0.015em; }
 .btn, .tab, .topnav__link, .tabbar__item, .segmented__opt span { font-weight: 600; }
 .paid-mark { font-family: var(--font-body); font-weight: 700; }
 .hero__hello { font: 400 1.5rem/1.15 var(--font-display); color: #fff; letter-spacing: -0.01em; }
+
+/* Categories page (budgets paused): spent and actions share a row on phones */
+@media (max-width: 40rem) {
+  .budgets-table--plain .area-spent { padding-bottom: 0 !important; align-self: center; }
+  .budgets-table--plain .area-act { grid-column: 2; justify-content: flex-end; }
+}
+
+/* Phone: the + opens the add form in a sheet over the current page */
+.add-sheet { position: fixed; inset: 0; z-index: calc(var(--z-sticky-nav) + 5); display: grid; align-items: end; }
+.add-sheet__scrim { position: absolute; inset: 0; border: 0; background: color-mix(in oklab, var(--color-ink) 35%, transparent); animation: as-fade 200ms ease-out both; }
+.add-sheet__panel {
+  position: relative; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--color-paper); border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px color-mix(in oklab, var(--color-ink) 20%, transparent);
+  padding: var(--space-xs) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom));
+  animation: as-up 260ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.add-sheet__grip { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--color-rule-2); margin: 0 auto var(--space-sm); }
+.add-sheet .quick-add { box-shadow: none; padding: var(--space-xs) 0 0; background: transparent; }
+@keyframes as-up { from { transform: translateY(100%); } }
+@keyframes as-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .add-sheet__panel, .add-sheet__scrim { animation: none; } }
+.tabbar__add { border: 0; cursor: pointer; }

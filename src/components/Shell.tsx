@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { QuickAdd } from './QuickAdd'
+import { monthKey, today } from '../lib/dates'
 import { useApp } from '../lib/context'
 
 const LINKS = [
   { to: '/overview', label: 'Overview' },
   { to: '/entries', label: 'Entries' },
-  { to: '/budgets', label: 'Budgets' },
+  { to: '/budgets', label: 'Categories' },
   { to: '/regular', label: 'Regular items' },
   { to: '/loans', label: 'Loans' },
   { to: '/savings', label: 'Savings' },
@@ -25,8 +27,23 @@ const Icons = {
 export function Shell({ children }: { children: ReactNode }) {
   const { store, household, me } = useApp()
   const [more, setMore] = useState(false)
+  const [adding, setAdding] = useState(false)
   const { pathname } = useLocation()
-  useEffect(() => setMore(false), [pathname])
+  const navigate = useNavigate()
+  useEffect(() => {
+    setMore(false)
+    setAdding(false)
+  }, [pathname])
+  useEffect(() => {
+    if (!adding) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setAdding(false)
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [adding])
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -55,6 +72,23 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
 
       {more && <button type="button" className="tabbar__scrim" aria-label="Close menu" onClick={() => setMore(false)} />}
+      {adding && (
+        <div className="add-sheet" role="dialog" aria-modal="true" aria-label="Add an entry">
+          <button type="button" className="add-sheet__scrim" aria-label="Close" onClick={() => setAdding(false)} />
+          <div className="add-sheet__panel">
+            <span className="add-sheet__grip" aria-hidden="true" />
+            <QuickAdd
+              title="Add an entry"
+              onClose={() => setAdding(false)}
+              onSaved={(message, date) => {
+                setAdding(false)
+                const m = monthKey(date)
+                navigate(m === monthKey(today()) ? '/overview' : `/overview?m=${m}`, { state: { added: message } })
+              }}
+            />
+          </div>
+        </div>
+      )}
       <nav className="tabbar" aria-label="Main">
         {more && (
           <div className="tabbar__sheet" id="more-menu">
@@ -68,7 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         <NavLink to="/overview" className="tabbar__item">{Icons.overview}<span>Overview</span></NavLink>
         <NavLink to="/entries" className="tabbar__item">{Icons.entries}<span>Entries</span></NavLink>
-        <NavLink to="/" end className="tabbar__add" aria-label="Add an entry">{Icons.plus}</NavLink>
+        <button type="button" className="tabbar__add" aria-label="Add an entry" aria-expanded={adding} onClick={() => { setMore(false); setAdding(true) }}>{Icons.plus}</button>
         <NavLink to="/savings" className="tabbar__item">{Icons.savings}<span>Savings</span></NavLink>
         <button
           type="button"
