@@ -342,7 +342,7 @@ meter:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--color-muted); }
 /* The settled state: a green stamp */
 .paid-mark { font: 500 var(--text-sm)/1 var(--font-outlier); color: var(--color-accent-deep); padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-accent); outline: 1px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; transform: rotate(-2deg); text-shadow: none; }
 
-/* Controls and links read in Instrument Sans; Schibsted is for heads only */
+/* Controls and links read in Nunito Sans; DM Serif Display is for titles and headings only */
 .btn, .tab, .segmented__opt span, .topnav__link { font-family: var(--font-body); }
 .quick-add { background: var(--color-cotton); box-shadow: var(--shadow-lift); }
 
@@ -608,3 +608,11 @@ input[type="date"]::-webkit-date-and-time-value { line-height: calc(var(--field-
   .home__month .tab { flex: 1 1 0; justify-content: center; padding-inline: var(--space-xs); }
   .home__month-select { flex: 1 1 100%; }
 }
+
+/* Type pairing: DM Serif Display for titles and headings, Nunito Sans for everything else */
+h1, h2, h3, .wordmark { font-family: var(--font-display); font-weight: 400; }
+.wordmark { font-size: 1.45rem; letter-spacing: -0.01em; }
+h1 { letter-spacing: -0.015em; }
+.btn, .tab, .topnav__link, .tabbar__item, .segmented__opt span { font-weight: 600; }
+.paid-mark { font-family: var(--font-body); font-weight: 700; }
+.hero__hello { font: 400 1.5rem/1.15 var(--font-display); color: #fff; letter-spacing: -0.01em; }
