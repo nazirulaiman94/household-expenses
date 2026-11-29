@@ -77,6 +77,7 @@ export function Overview() {
       <Loaded load={load} what="this month" rows={8}>
         {({ entries }) => {
           const t = totalsFor(entries, month)
+          const spent = spendByCategory(entries, categories, month).filter((u) => u.spent > 0)
           const series = monthSeries(entries, month, 12)
           const hasHistory = series.filter((m) => m.income || m.spent).length >= 2
           const monthEntries = entries.filter((e) => monthKey(e.date) === month)
@@ -136,6 +137,38 @@ export function Overview() {
 
               {monthEntries.length > 0 && (
                 <>
+                  <section className="sheet" aria-labelledby="bud-h">
+                    <div className="sheet__head">
+                      <h2 id="bud-h">Budgets</h2>
+                      <Link to="/budgets" className="small">Categories</Link>
+                    </div>
+                    <table className="table budget-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Category</th>
+                          <th scope="col" className="num">Spent</th>
+                          <th scope="col" className="num">Share</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {spent.map((u) => (
+                          <tr key={u.category.id}>
+                            <th scope="row">{u.category.name}</th>
+                            <td className="num">{money(u.spent, cur)}</td>
+                            <td className="num muted">{t.spent ? `${Math.round((u.spent / t.spent) * 100)}%` : ''}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th scope="row">All spending</th>
+                          <td className="num">{money(t.spent, cur)}</td>
+                          <td className="num">{t.spent ? '100%' : ''}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </section>
+
                   <section className="sheet" aria-labelledby="latest-h">
                     <div className="sheet__head">
                       <h2 id="latest-h">Latest entries</h2>
