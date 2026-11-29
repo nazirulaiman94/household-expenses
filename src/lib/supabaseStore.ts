@@ -173,6 +173,22 @@ export function createSupabaseStore(sb: SupabaseClient): Store {
       const row = check(await sb.from('recurring_items').select('next_due, cadence').eq('id', id).single()) as Row
       check(await sb.from('recurring_items').update({ next_due: advance(row.next_due as string, row.cadence as Recurring['cadence']) }).eq('id', id))
     },
+    async postRegular(until) {
+      const h = await householdId()
+      const rows = check(await sb.from('recurring_items').select('*').eq('household_id', h)) as Row[]
+      let added = 0
+      for (const row of rows) {
+        let due = row.next_due as string
+        const start = due
+        for (let i = 0; due <= until && i < 60; i++) {
+          check(await sb.from('entries').insert({ household_id: h, kind: row.kind, amount: row.amount, category_id: row.category_id, note: row.name, occurred_on: due }))
+          due = advance(due, row.cadence as Recurring['cadence'])
+          added++
+        }
+        if (due !== start) check(await sb.from('recurring_items').update({ next_due: due }).eq('id', row.id))
+      }
+      return added
+    },
 
     async goals() {
       const h = await householdId()

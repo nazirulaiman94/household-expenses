@@ -25,6 +25,8 @@ export interface Store {
   confirmRecurring(id: string, amount: number): Promise<void>
   /** Move the item to its next due date without recording anything. */
   skipRecurring(id: string): Promise<void>
+  /** Add every regular item due on or before `until` as an entry, and move each item on. Safe to run twice. Returns how many were added. */
+  postRegular(until: string): Promise<number>
 
   goals(): Promise<Goal[]>
   saveGoal(g: Omit<Goal, 'id'> & { id?: string }): Promise<void>

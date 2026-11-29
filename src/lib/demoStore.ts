@@ -222,6 +222,25 @@ export function createDemoStore(): Store {
       if (r) r.nextDue = advance(r.nextDue, r.cadence)
       save()
     },
+    async postRegular(until) {
+      const st = s()
+      let added = 0
+      for (const r of st.recurring) {
+        for (let i = 0; r.nextDue <= until && i < 60; i++) {
+          const id = `reg_${r.id}_${r.nextDue}`
+          if (!st.entries.some((e) => e.id === id)) {
+            st.entries.push({ id, kind: r.kind, amount: r.amount, categoryId: r.categoryId, note: r.name, date: r.nextDue, enteredBy: st.household.members[0].id })
+            added++
+          }
+          r.nextDue = advance(r.nextDue, r.cadence)
+        }
+      }
+      if (added) {
+        st.entries.sort((a, b) => (a.date < b.date ? 1 : -1))
+        save()
+      }
+      return added
+    },
     goals: () => tick(structuredClone(s().goals)),
     async saveGoal(g) {
       const list = s().goals

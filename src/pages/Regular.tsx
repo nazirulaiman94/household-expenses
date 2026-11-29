@@ -78,7 +78,7 @@ function RegularForm({ item, onDone }: { item?: Recurring; onDone: () => void })
           </select>
         </div>
         <div className="field">
-          <label htmlFor="r-due">Next due</label>
+          <label htmlFor="r-due">Next due date</label>
           <input id="r-due" name="due" type="date" defaultValue={item?.nextDue ?? today()} />
         </div>
       </div>
@@ -114,7 +114,7 @@ export function Regular() {
       <div className="page-head">
         <div>
           <h1>Regular items</h1>
-          <p className="muted">Salary, rent and bills. Each one reminds you when it is due, and you confirm it with one tap.</p>
+          <p className="muted">Salary, rent and bills. Each one is added to your entries automatically when its month starts, every time it comes round, until you delete it.</p>
         </div>
         {editing === null && (
           <button type="button" className="btn btn--primary" onClick={() => setEditing('new')}>
@@ -127,7 +127,7 @@ export function Regular() {
         {(items) =>
           !items.length ? (
             <EmptyState action={<button type="button" className="btn" onClick={() => setEditing('new')}>Add your salary or rent</button>}>
-              No regular items yet. Add the payments that come round every month so the site can remind you.
+              No regular items yet. Add the payments that come round every month and they will appear in each month's overview on their own.
             </EmptyState>
           ) : (
             <table className="table table--stack regular-table">
@@ -142,19 +142,16 @@ export function Regular() {
               </thead>
               <tbody>
                 {items.map((r) => (
-                  <tr key={r.id} className={r.nextDue < today() ? 'is-over' : ''}>
+                  <tr key={r.id}>
                     <th scope="row" className="area-what">
                       {r.name}
                       <span className="muted small"> {categories.find((c) => c.id === r.categoryId)?.name}</span>
-                      <span className="show-s small">{r.nextDue < today() ? 'Overdue, ' : 'Due '}{formatDay(r.nextDue)}</span>
+                      <span className="show-s small">Next due {formatDay(r.nextDue)}</span>
                     </th>
                     <td className="hide-s">{CADENCE[r.cadence]}</td>
-                    <td className="nowrap hide-s">{r.nextDue < today() ? `Overdue, ${formatDay(r.nextDue)}` : formatDay(r.nextDue)}</td>
+                    <td className="nowrap hide-s">{formatDay(r.nextDue)}</td>
                     <td className={`num area-amt${r.kind === 'income' ? ' is-income' : ''}`}>{r.kind === 'income' ? '+' : ''}{money(r.amount, cur)}</td>
                     <td className="row-actions area-act">
-                      <button type="button" className="btn btn--small" onClick={() => run(() => store.confirmRecurring(r.id, r.amount))}>
-                        {r.kind === 'income' ? 'Received' : 'Paid'}
-                      </button>
                       <button type="button" className="btn btn--small btn--quiet" onClick={() => setEditing(r)}>Edit</button>
                       <button
                         type="button"

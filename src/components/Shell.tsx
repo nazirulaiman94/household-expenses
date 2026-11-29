@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { QuickAdd } from './QuickAdd'
+import { RegularAutoPost } from './RegularAutoPost'
 import { monthKey, today } from '../lib/dates'
 import { useApp } from '../lib/context'
 
@@ -46,6 +47,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [adding])
   return (
     <>
+      <RegularAutoPost />
       <a className="skip" href="#main">Skip to content</a>
       {store.mode === 'demo' && (
         <p className="demo-note">

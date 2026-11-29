@@ -219,6 +219,23 @@ export function createDbStore(db: Db, user: User | null): Store & { setUp(): Pro
       const r = toRecurring(snap)
       await timed(ref.update({ nextDue: advance(r.nextDue, r.cadence) }))
     },
+    async postRegular(until) {
+      const snap = await timed(db.collection('recurring').get())
+      let added = 0
+      for (const doc of snap.docs) {
+        const r = toRecurring(doc)
+        let due = r.nextDue
+        for (let i = 0; due <= until && i < 60; i++) {
+          await join()
+          // One id per item and date, so two people opening the app at once can't add it twice.
+          await timed(db.collection('entries').doc(`reg_${r.id}_${due}`).set({ kind: r.kind, amount: r.amount, categoryId: r.categoryId, note: r.name, date: due, recurringId: r.id, enteredBy: (await getMyId()) ?? '', createdAt: new Date().toISOString() }))
+          due = advance(due, r.cadence)
+          added++
+        }
+        if (due !== r.nextDue) await timed(db.collection('recurring').doc(r.id).update({ nextDue: due }))
+      }
+      return added
+    },
     async goals() {
       const snap = await timed(db.collection('goals').get())
       return snap.docs.map(toGoal)
