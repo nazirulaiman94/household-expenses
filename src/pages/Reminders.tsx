@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 import { addEvent, calendarError, calendarState, deleteEvent, listEvents, type CalEvent } from '../lib/calendar'
+import { CatIcon } from '../components/CatIcon'
 import { today } from '../lib/dates'
 
 type View =
@@ -48,7 +49,7 @@ function AddReminder({ onAdded }: { onAdded: () => void }) {
   }
   return (
     <form className="sheet remind-add" onSubmit={submit} noValidate aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`}>🔔 New reminder</h2>
+      <h2 id={`${id}-h`} className="ihead"><CatIcon glyph="bell" />New reminder</h2>
       <div className="remind-add__fields">
         <div className="field remind-add__title">
           <label htmlFor={`${id}-t`}>What</label>

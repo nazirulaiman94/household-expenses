@@ -5,6 +5,7 @@ import { useApp, useLoad } from '../lib/context'
 import { formatDay, formatMonth, monthKey, monthRange, today } from '../lib/dates'
 import { plainName } from '../lib/emoji'
 import { money } from '../lib/money'
+import { CatIcon, CatLabel } from '../components/CatIcon'
 import type { Category, GroceryItem } from '../lib/types'
 
 /** The Groceries category: by its preset id, else by name. */
@@ -57,7 +58,7 @@ function ShoppingList({ items }: { items: GroceryItem[] }) {
   return (
     <section className="sheet" aria-labelledby="list-h">
       <div className="sheet__head">
-        <h2 id="list-h">🛒 To buy</h2>
+        <h2 id="list-h" className="ihead"><CatIcon glyph="list" />To buy</h2>
         <p className="muted small">{todo.length ? `${todo.length} ${todo.length === 1 ? 'item' : 'items'}` : 'Nothing to buy'}</p>
       </div>
       <form className="glist__add" onSubmit={add}>
@@ -113,7 +114,7 @@ function RecordShop({ category, ticked }: { category: Category; ticked: GroceryI
       if (clearTicked && ticked.length) await store.deleteGroceryItems(ticked.map((t) => t.id))
       form.reset()
       setFileName('')
-      setStatus({ tone: 'ok', text: `Added ${money(amount, household.currency)} to ${category.name}${receipt ? ', with the receipt' : ''}. It's on the overview now.` })
+      setStatus({ tone: 'ok', text: `Added ${money(amount, household.currency)} to ${plainName(category.name)}${receipt ? ', with the receipt' : ''}. It's on the overview now.` })
       changed()
     } catch (e) {
       setStatus({ tone: 'error', text: `Not saved: ${e instanceof Error ? e.message : 'something went wrong'}.` })
@@ -125,8 +126,8 @@ function RecordShop({ category, ticked }: { category: Category; ticked: GroceryI
   return (
     <form className="sheet gshop" onSubmit={submit} noValidate aria-labelledby={`${id}-h`}>
       <div className="sheet__head">
-        <h2 id={`${id}-h`}>🧾 Record a shop</h2>
-        <p className="muted small">Goes into {category.name}</p>
+        <h2 id={`${id}-h`} className="ihead"><CatIcon glyph="receipt" />Record a shop</h2>
+        <p className="muted small gshop__into">Goes into <CatLabel name={category.name} /></p>
       </div>
       <div className="gshop__fields">
         <div className="field">
@@ -149,7 +150,7 @@ function RecordShop({ category, ticked }: { category: Category; ticked: GroceryI
             <span className="field__label" id={`${id}-rl`}>Receipt, optional</span>
             <label className="gshop__file">
               <input type="file" name="receipt" accept="image/*,application/pdf" aria-labelledby={`${id}-rl`} onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')} />
-              <span aria-hidden="true">📷</span>
+              <CatIcon glyph="camera" size="sm" />
               <span className="gshop__file-name">{fileName || 'Add a photo or PDF'}</span>
             </label>
             <p className="field__help" />
@@ -217,7 +218,7 @@ export function Groceries() {
                           <span className="gshops__date">{formatDay(e.date)}</span>
                           <span className="gshops__what">{e.note || 'Groceries'}</span>
                           {e.receipt ? (
-                            <a className="gshops__receipt" href={store.receiptUrl(e.receipt)} target="_blank" rel="noopener">🧾 Receipt</a>
+                            <a className="gshops__receipt" href={store.receiptUrl(e.receipt)} target="_blank" rel="noopener"><CatIcon glyph="receipt" size="sm" /> Receipt</a>
                           ) : (
                             <span />
                           )}

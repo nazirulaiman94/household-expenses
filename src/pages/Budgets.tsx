@@ -5,18 +5,19 @@ import { monthKey, monthRange, today } from '../lib/dates'
 import { money } from '../lib/money'
 import { spendByCategory } from '../lib/stats'
 import type { Category, Kind } from '../lib/types'
-import { withEmoji } from '../lib/emoji'
+import { plainName, renamed, withEmoji } from '../lib/emoji'
+import { CatIcon } from '../components/CatIcon'
 
 /** Budgets are paused for now (Nazirul, Nov 2026): categories only. Set to true to bring monthly budgets back. */
 const BUDGETS_ON = false
 
 function BudgetRow({ c, spent }: { c: Category; spent: number | null }) {
   const { store, household, changed } = useApp()
-  const [name, setName] = useState(c.name)
+  const [name, setName] = useState(plainName(c.name))
   const [budget, setBudget] = useState(c.budget?.toString() ?? '')
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'confirm'>('idle')
   const [error, setError] = useState('')
-  const dirty = name.trim() !== c.name || (budget.trim() === '' ? null : Number(budget)) !== c.budget
+  const dirty = name.trim() !== plainName(c.name) || (budget.trim() === '' ? null : Number(budget)) !== c.budget
 
   async function save() {
     const b = budget.trim() === '' ? null : Number(budget)
@@ -25,7 +26,7 @@ function BudgetRow({ c, spent }: { c: Category; spent: number | null }) {
     setError('')
     setState('saving')
     try {
-      await store.saveCategory({ id: c.id, name: withEmoji(name), kind: c.kind, budget: b })
+      await store.saveCategory({ id: c.id, name: renamed(c.name, name), kind: c.kind, budget: b })
       setState('saved')
       changed()
     } catch (e) {
@@ -49,14 +50,15 @@ function BudgetRow({ c, spent }: { c: Category; spent: number | null }) {
     <tr>
       <th scope="row" className="area-name">
         <label className="visually-hidden" htmlFor={`n-${c.id}`}>Category name</label>
-        <input id={`n-${c.id}`} className="input--inline" value={name} onChange={(e) => { setName(e.target.value); setState('idle') }} />
+        <span className="cat-edit"><CatIcon name={c.name} />
+        <input id={`n-${c.id}`} className="input--inline" value={name} onChange={(e) => { setName(e.target.value); setState('idle') }} /></span>
         {error && <span className="field__help--error small" role="alert"> {error}</span>}
       </th>
       {c.kind === 'expense' ? (
         <>
           <td className="num area-spent" data-label="This month">{spent !== null ? money(spent, household.currency) : ''}</td>
           {BUDGETS_ON && <td className="num area-budget">
-            <label className="visually-hidden" htmlFor={`b-${c.id}`}>Monthly budget for {c.name}</label>
+            <label className="visually-hidden" htmlFor={`b-${c.id}`}>Monthly budget for {plainName(c.name)}</label>
             <span className="show-s stack-label" aria-hidden="true">Monthly budget</span>
             <input id={`b-${c.id}`} className="input--inline num" inputMode="decimal" placeholder="None" value={budget} onChange={(e) => { setBudget(e.target.value); setState('idle') }} />
           </td>}

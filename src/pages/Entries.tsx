@@ -4,6 +4,8 @@ import { QuickAdd } from '../components/QuickAdd'
 import { EmptyState, Loaded } from '../components/States'
 import { useApp, useLoad } from '../lib/context'
 import { addMonths, formatDay, formatMonth, monthKey, monthRange, today } from '../lib/dates'
+import { CatIcon, CatLabel } from '../components/CatIcon'
+import { plainName } from '../lib/emoji'
 import { money } from '../lib/money'
 
 export function Entries() {
@@ -43,7 +45,8 @@ export function Entries() {
     }
   }
 
-  const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? 'Unknown'
+  const catName = (id: string) => plainName(categories.find((c) => c.id === id)?.name ?? 'Unknown')
+  const catFull = (id: string) => categories.find((c) => c.id === id)?.name ?? 'Unknown'
   const memberName = (id: string) => household.members.find((m) => m.id === id)?.name ?? ''
 
   return (
@@ -80,7 +83,7 @@ export function Entries() {
           <select id="f-cat" value={cat} onChange={(e) => set('c', e.target.value)}>
             <option value="">All categories</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{plainName(c.name)}</option>
             ))}
           </select>
         </div>
@@ -132,11 +135,11 @@ export function Entries() {
                       <th scope="row" className="area-what">
                         {e.note || catName(e.categoryId)}
                         {e.receipt && store.receiptUrl(e.receipt) && (
-                          <a className="receipt-link" href={store.receiptUrl(e.receipt)} target="_blank" rel="noopener" aria-label="Open the receipt">🧾</a>
+                          <a className="receipt-link" href={store.receiptUrl(e.receipt)} target="_blank" rel="noopener" aria-label="Open the receipt"><CatIcon glyph="receipt" size="sm" /></a>
                         )}
-                        <span className="show-s muted small"> {catName(e.categoryId)}</span>
+                        <span className="show-s muted small entries__cat"><CatLabel name={catFull(e.categoryId)} /></span>
                       </th>
-                      <td className="hide-s">{catName(e.categoryId)}</td>
+                      <td className="hide-s"><CatLabel name={catFull(e.categoryId)} /></td>
                       <td className="hide-s">{memberName(e.enteredBy)}</td>
                       <td className={`num area-amt${e.kind === 'income' ? ' is-income' : ''}`}>
                         {e.kind === 'income' ? '+' : ''}

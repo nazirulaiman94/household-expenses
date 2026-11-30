@@ -3,6 +3,7 @@ import { EmptyState, Loaded } from '../components/States'
 import { useApp, useLoad } from '../lib/context'
 import { addMonths, formatMonth, monthKey, today } from '../lib/dates'
 import { money } from '../lib/money'
+import { plainName } from '../lib/emoji'
 import type { Lender, Loan } from '../lib/types'
 
 const LENDER: Record<Lender, string> = { bank: 'Bank loan', bnpl: 'Buy now, pay later' }
@@ -20,7 +21,7 @@ function LoanForm({ loan, onDone }: { loan?: Loan; onDone: () => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const options = categories.filter((c) => c.kind === 'expense')
-  const guess = options.find((c) => /loan|debt|instal|akpk|bnpl/i.test(c.name)) ?? options.find((c) => c.name === 'Other') ?? options[0]
+  const guess = options.find((c) => /loan|debt|instal|akpk|bnpl/i.test(c.name)) ?? options.find((c) => plainName(c.name) === 'Other') ?? options[0]
 
   async function submit(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
@@ -79,7 +80,7 @@ function LoanForm({ loan, onDone }: { loan?: Loan; onDone: () => void }) {
           <label htmlFor="l-cat">Record payments under</label>
           <select id="l-cat" name="category" defaultValue={loan?.categoryId ?? guess?.id}>
             {options.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{plainName(c.name)}</option>
             ))}
           </select>
         </div>

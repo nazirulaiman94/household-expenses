@@ -3,6 +3,7 @@ import { EmptyState, Loaded } from '../components/States'
 import { useApp, useLoad } from '../lib/context'
 import { formatDay, today } from '../lib/dates'
 import { money } from '../lib/money'
+import { plainName } from '../lib/emoji'
 import type { Cadence, Kind, Recurring } from '../lib/types'
 
 const CADENCE: Record<Cadence, string> = { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' }
@@ -65,7 +66,7 @@ function RegularForm({ item, onDone }: { item?: Recurring; onDone: () => void })
           <label htmlFor="r-cat">Category</label>
           <select id="r-cat" name="category" defaultValue={item?.kind === kind ? item?.categoryId : options[0]?.id} key={kind}>
             {options.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{plainName(c.name)}</option>
             ))}
           </select>
         </div>
@@ -145,7 +146,7 @@ export function Regular() {
                   <tr key={r.id}>
                     <th scope="row" className="area-what">
                       {r.name}
-                      <span className="muted small"> {categories.find((c) => c.id === r.categoryId)?.name}</span>
+                      <span className="muted small"> {plainName(categories.find((c) => c.id === r.categoryId)?.name ?? '')}</span>
                       <span className="show-s small">Next due {formatDay(r.nextDue)}</span>
                     </th>
                     <td className="hide-s">{CADENCE[r.cadence]}</td>

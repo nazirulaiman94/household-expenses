@@ -52,7 +52,7 @@ export function QuickAdd({ onClose, onSaved, month, title = 'New entry' }: { onC
         note: String(data.get('note') ?? '').trim(),
         date: String(data.get('date') || today()),
       })
-      const cat = categories.find((c) => c.id === categoryId)?.name ?? ''
+      const cat = plainName(categories.find((c) => c.id === categoryId)?.name ?? '')
       const message = `Added ${money(amount, household.currency)} to ${cat}.`
       if (onSaved) {
         onSaved(message, String(data.get('date') || today()))
@@ -111,7 +111,7 @@ export function QuickAdd({ onClose, onSaved, month, title = 'New entry' }: { onC
           <label htmlFor={`${id}-cat`}>Category</label>
           <select id={`${id}-cat`} name="category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             {options.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{plainName(c.name)}</option>
             ))}
           </select>
           <p className="field__help" />

@@ -6,12 +6,15 @@ import { Loaded } from '../components/States'
 import { useApp, useLoad } from '../lib/context'
 import { addMonths, formatMonth, monthKey, monthRange, today } from '../lib/dates'
 import { money } from '../lib/money'
+import { CatIcon } from '../components/CatIcon'
+import { HeroScene, phaseNow } from '../components/HeroScene'
+import { RollingMoney } from '../components/MonthPanel'
 import { totalsFor } from '../lib/stats'
 
 /** The homepage: pick a month, add an entry to it, then land on that month's overview. */
 function greeting() {
   const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+  return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 19 ? 'Good afternoon' : 'Good evening'
 }
 const firstName = (n: string) => n.trim().split(/\s+/)[0] || 'there'
 
@@ -40,12 +43,12 @@ function HomeCards() {
   return (
     <div className="home-cards">
       <Link to="/groceries" className="home-card">
-        <span className="home-card__label">🛒 Groceries</span>
+        <span className="home-card__label"><CatIcon name="Groceries" size="sm" />Groceries</span>
         <span className="home-card__figure">{load.state === 'ready' ? todo.length : '–'}<small> {todo.length === 1 ? 'item' : 'items'}</small></span>
         <span className="home-card__sub">{load.state !== 'ready' ? ' ' : todo.length ? todo.slice(0, 3).map((i) => i.name).join(', ') + (todo.length > 3 ? '…' : '') : 'Nothing to buy'}</span>
       </Link>
       <Link to="/reminders" className="home-card">
-        <span className="home-card__label">🔔 Coming up</span>
+        <span className="home-card__label"><CatIcon glyph="bell" size="sm" />Coming up</span>
         {next && next !== 'off' ? (
           <>
             <span className="home-card__event">{next.title}</span>
@@ -64,6 +67,7 @@ function HomeCards() {
 
 export function Home() {
   const { household, me } = useApp()
+  const [phase] = useState(phaseNow)
   const cur = household.currency
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -79,13 +83,9 @@ export function Home() {
 
   return (
     <div className="home">
-      <section className="hero" aria-labelledby="hero-h">
-        <svg className="hero__art" viewBox="0 0 400 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-          <path d="M0 190 C 60 170, 90 120, 150 128 S 240 70, 290 80 S 360 30, 400 20" />
-          <path d="M0 210 C 70 196, 110 160, 170 162 S 260 118, 310 120 S 370 82, 400 74" />
-          <circle cx="290" cy="80" r="5" />
-          <circle cx="400" cy="20" r="5" />
-        </svg>
+      <section className="hero" data-time={phase} aria-labelledby="hero-h">
+        <HeroScene phase={phase} />
+        <p className="hero__date">{new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</p>
         <p className="hero__hello">{greeting()}, {firstName(me.name)}</p>
         <h1 id="hero-h" className="visually-hidden">Add an entry</h1>
         <Loaded load={load} what={formatMonth(month)} rows={1}>
@@ -94,7 +94,7 @@ export function Home() {
             return (
               <>
                 <p className="hero__label">Left over in {formatMonth(month)}</p>
-                <p className={`hero__figure num${t.saved < 0 ? ' is-negative' : ''}`}>{money(t.saved, cur)}</p>
+                <p className={`hero__figure num${t.saved < 0 ? ' is-negative' : ''}`}><RollingMoney value={t.saved} currency={cur} /></p>
                 <dl className="hero__split">
                   <div>
                     <dt>Came in</dt>

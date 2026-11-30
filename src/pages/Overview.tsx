@@ -9,6 +9,8 @@ import { useApp, useLoad } from '../lib/context'
 import { addMonths, formatDay, formatMonth, monthKey, monthRange, today } from '../lib/dates'
 import { hasSampleData } from '../lib/demoStore'
 import { money, moneyRound } from '../lib/money'
+import { CatLabel } from '../components/CatIcon'
+import { plainName } from '../lib/emoji'
 import { monthSeries, spendByCategory, totalsFor } from '../lib/stats'
 
 export function Overview() {
@@ -34,7 +36,8 @@ export function Overview() {
   }, [month])
 
   const go = (m: string) => setParams(m === thisMonth ? {} : { m })
-  const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? 'Unknown'
+  const catFull = (id: string) => categories.find((c) => c.id === id)?.name ?? 'Unknown'
+  const catName = (id: string) => plainName(catFull(id))
   const memberName = (id: string) => household.members.find((m) => m.id === id)?.name ?? ''
 
   return (
@@ -129,7 +132,7 @@ export function Overview() {
                     <SpendRing
                       currency={cur}
                       label={month === thisMonth ? "This month's spending" : `Spent in ${formatMonth(month, 'short')}`}
-                      slices={spendByCategory(monthEntries, categories, month).map((u) => ({ name: u.category.name, amount: u.spent }))}
+                      slices={spendByCategory(monthEntries, categories, month).map((u) => ({ name: plainName(u.category.name), amount: u.spent }))}
                     />
                   </>
                 )}
@@ -153,7 +156,7 @@ export function Overview() {
                       <tbody>
                         {spent.map((u) => (
                           <tr key={u.category.id}>
-                            <th scope="row">{u.category.name}</th>
+                            <th scope="row"><CatLabel name={u.category.name} /></th>
                             <td className="num">{money(u.spent, cur)}</td>
                             <td className="num muted">{t.spent ? `${Math.round((u.spent / t.spent) * 100)}%` : ''}</td>
                           </tr>
@@ -189,7 +192,7 @@ export function Overview() {
                           <tr key={e.id}>
                             <td className="nowrap">{formatDay(e.date)}</td>
                             <th scope="row">{e.note || catName(e.categoryId)}</th>
-                            <td className="hide-s">{catName(e.categoryId)}</td>
+                            <td className="hide-s"><CatLabel name={catFull(e.categoryId)} /></td>
                             <td className="hide-s">{memberName(e.enteredBy)}</td>
                             <td className={`num${e.kind === 'income' ? ' is-income' : ''}`}>
                               {e.kind === 'income' ? '+' : ''}
@@ -268,7 +271,7 @@ export function Overview() {
                     <tbody>
                       {yearRows.map(([id, sum]) => (
                         <tr key={id}>
-                          <th scope="row">{catName(id)}</th>
+                          <th scope="row"><CatLabel name={catFull(id)} /></th>
                           <td className="num">{money(sum, cur, 0)}</td>
                           <td className="num">{money(sum / trackedMonths, cur, 0)}</td>
                           <td className="num">{Math.round((sum / yearTotal) * 100)}%</td>

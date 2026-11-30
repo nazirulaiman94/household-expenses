@@ -3,6 +3,7 @@ import { useApp } from '../lib/context'
 import { daysBetween, formatDay, today } from '../lib/dates'
 import { money } from '../lib/money'
 import type { CategoryUse } from '../lib/stats'
+import { plainName } from '../lib/emoji'
 import type { Recurring } from '../lib/types'
 
 function dueText(d: string): string {
@@ -58,7 +59,7 @@ export function DueList({ due, alerts }: { due: Recurring[]; alerts: CategoryUse
         })}
         {alerts.map((a) => (
           <li key={a.category.id} className={`due__item${(a.share ?? 0) > 1.0001 ? ' is-overdue' : ''}`}>
-            <span className="due__name">{a.category.name} budget</span>
+            <span className="due__name">{plainName(a.category.name)} budget</span>
             <span className="due__when">
               {(a.share ?? 0) > 1.0001 ? 'Over budget' : (a.share ?? 0) >= 0.9999 ? 'Used up' : `${Math.round((a.share ?? 0) * 100)}% used`}
             </span>
