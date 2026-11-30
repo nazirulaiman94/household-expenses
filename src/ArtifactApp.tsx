@@ -3,7 +3,7 @@ import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Shell } from './components/Shell'
 import { ErrorState } from './components/States'
 import { AppProvider, useApp } from './lib/context'
-import { createDbStore, SetupNeededError, type Db, type User } from './lib/dbStore'
+import { createDbStore, SetupNeededError, type Assets, type Db, type User } from './lib/dbStore'
 import { createDemoStore } from './lib/demoStore'
 import type { Store } from './lib/store'
 import { Budgets } from './pages/Budgets'
@@ -11,7 +11,9 @@ import { Entries } from './pages/Entries'
 import { Home } from './pages/Home'
 import { Loans } from './pages/Loans'
 import { Overview } from './pages/Overview'
+import { Groceries } from './pages/Groceries'
 import { Regular } from './pages/Regular'
+import { Reminders } from './pages/Reminders'
 import { Savings } from './pages/Savings'
 import { Settings } from './pages/Settings'
 
@@ -26,9 +28,9 @@ declare global {
 async function pickStore(): Promise<Store> {
   const use = window.claude?.use
   if (!use) return createDemoStore()
-  const [db, user] = await Promise.all([use('db'), use('user')])
+  const [db, user, assets] = await Promise.all([use('db'), use('user'), use('assets').catch(() => null)])
   if (!db) return createDemoStore()
-  return createDbStore(db as Db, (user as User | null) ?? null)
+  return createDbStore(db as Db, (user as User | null) ?? null, (assets as Assets | null) ?? null)
 }
 
 function SetUp({ store, onDone }: { store: DbStore; onDone: () => void }) {
@@ -103,6 +105,8 @@ export default function ArtifactApp() {
             <Route path="/budgets" element={<Budgets />} />
             <Route path="/regular" element={<Regular />} />
             <Route path="/loans" element={<Loans />} />
+            <Route path="/groceries" element={<Groceries />} />
+            <Route path="/reminders" element={<Reminders />} />
             <Route path="/savings" element={<Savings />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,4 +1,4 @@
-import type { Category, Entry, Goal, Household, Loan, Member, NewEntry, Recurring } from './types'
+import type { Category, Entry, Goal, GroceryItem, Household, Loan, Member, NewEntry, Recurring } from './types'
 
 export interface Store {
   mode: 'demo' | 'supabase' | 'shared'
@@ -28,6 +28,16 @@ export interface Store {
   /** Add every regular item due on or before `until` as an entry, and move each item on. Safe to run twice. Returns how many were added. */
   postRegular(until: string): Promise<number>
 
+  /** The shared groceries list, oldest first. */
+  groceryItems(): Promise<GroceryItem[]>
+  addGroceryItem(name: string): Promise<void>
+  setGroceryDone(id: string, done: boolean): Promise<void>
+  deleteGroceryItems(ids: string[]): Promise<void>
+  /** Stores a receipt photo or PDF and returns its id. Absent when this view can't store files. */
+  uploadReceipt?: (file: File) => Promise<string>
+  /** Where a stored receipt can be opened. */
+  receiptUrl(id: string): string
+
   goals(): Promise<Goal[]>
   saveGoal(g: Omit<Goal, 'id'> & { id?: string }): Promise<void>
   deleteGoal(id: string): Promise<void>
@@ -42,15 +52,15 @@ export interface Store {
 }
 
 export const PRESET_CATEGORIES: Omit<Category, 'id'>[] = [
-  { name: 'Salary', kind: 'income', budget: null },
-  { name: 'Other income', kind: 'income', budget: null },
-  { name: 'Housing', kind: 'expense', budget: null },
-  { name: 'Groceries', kind: 'expense', budget: null },
-  { name: 'Eating out', kind: 'expense', budget: null },
-  { name: 'Transport', kind: 'expense', budget: null },
-  { name: 'Utilities and phone', kind: 'expense', budget: null },
-  { name: 'Health', kind: 'expense', budget: null },
-  { name: 'Shopping', kind: 'expense', budget: null },
-  { name: 'Leisure', kind: 'expense', budget: null },
-  { name: 'Other', kind: 'expense', budget: null },
+  { name: '💼 Salary', kind: 'income', budget: null },
+  { name: '💰 Other income', kind: 'income', budget: null },
+  { name: '🏠 Housing', kind: 'expense', budget: null },
+  { name: '🛒 Groceries', kind: 'expense', budget: null },
+  { name: '🍜 Eating out', kind: 'expense', budget: null },
+  { name: '🚗 Transport', kind: 'expense', budget: null },
+  { name: '💡 Utilities and phone', kind: 'expense', budget: null },
+  { name: '💊 Health', kind: 'expense', budget: null },
+  { name: '🛍️ Shopping', kind: 'expense', budget: null },
+  { name: '🎉 Leisure', kind: 'expense', budget: null },
+  { name: '📦 Other', kind: 'expense', budget: null },
 ]

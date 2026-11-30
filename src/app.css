@@ -638,3 +638,73 @@ h1 { letter-spacing: -0.015em; }
 @keyframes as-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .add-sheet__panel, .add-sheet__scrim { animation: none; } }
 .tabbar__add { border: 0; cursor: pointer; }
+
+/* ---------- Groceries ---------- */
+.groceries { display: grid; gap: var(--space-lg); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.groceries > * { min-width: 0; }
+.groceries__wide { grid-column: 1 / -1; }
+@media (max-width: 52rem) { .groceries { grid-template-columns: minmax(0, 1fr); } }
+.glist__add { display: flex; gap: var(--space-sm); }
+.glist__add input { flex: 1; }
+.glist__add .btn { flex: none; }
+.glist__empty { margin: 0; }
+.glist { list-style: none; margin: 0; padding: 0; display: grid; }
+.glist__item { display: flex; align-items: center; gap: var(--space-sm); border-block-end: 1px solid var(--color-rule); min-height: 48px; }
+.glist__item:last-child { border-block-end: 0; }
+.glist__check { flex: 1; display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; padding-block: var(--space-xs); min-width: 0; }
+.glist__check span { overflow-wrap: anywhere; }
+.glist__check input, .gshop__tick input { appearance: none; -webkit-appearance: none; flex: none; inline-size: 22px !important; block-size: 22px; min-height: 0 !important; padding: 0 !important; margin: 0; border: 1.5px solid var(--color-muted) !important; border-radius: 6px !important; background: var(--color-cotton, #fff) center / 14px no-repeat; cursor: pointer; }
+.glist__check input:checked, .gshop__tick input:checked { background-color: var(--color-accent); border-color: var(--color-accent) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5'/%3E%3C/svg%3E"); }
+.glist__item.is-done span { color: var(--color-muted); text-decoration: line-through; }
+.glist__remove { flex: none; inline-size: 40px; block-size: 40px; border: 0; background: none; color: var(--color-muted); font-size: 1.4rem; line-height: 1; border-radius: 50%; cursor: pointer; }
+.glist__remove:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.glist__clear { justify-self: start; }
+.gshop__fields { display: grid; gap: var(--space-sm) var(--space-md); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 30rem) { .gshop__fields { grid-template-columns: minmax(0, 1fr); } }
+.gshop .field { display: grid; gap: var(--space-2xs); }
+.field__label { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.gshop__file { position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: var(--field-h, 48px); padding: 0 var(--space-sm); border: 1px dashed var(--color-muted); border-radius: var(--radius-input); cursor: pointer; color: var(--color-ink); }
+.gshop__file:hover { border-style: solid; }
+.gshop__file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0 !important; }
+.gshop__file:focus-within { outline: 2px solid var(--color-ink); outline-offset: -1px; }
+.gshop__file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gshop__nofile { margin: 0; align-self: center; }
+.gshop__tick { display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; }
+.gshops { list-style: none; margin: 0; padding: 0; }
+.gshops li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto auto; gap: var(--space-md); align-items: baseline; padding-block: var(--space-sm); border-block-end: 1px solid var(--color-rule); }
+.gshops li:last-child { border-block-end: 0; }
+.gshops__date { color: var(--color-muted); font-size: var(--text-sm); }
+.gshops__receipt { white-space: nowrap; font-size: var(--text-sm); }
+@media (max-width: 30rem) {
+  .gshops li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-md); }
+  .gshops__date { grid-column: 1 / -1; }
+  .gshops__receipt { grid-row: 3; }
+}
+.receipt-link { margin-inline-start: var(--space-xs); text-decoration: none; }
+
+/* ---------- Reminders ---------- */
+.reminders { display: grid; gap: var(--space-lg); }
+.remind-add__fields { display: grid; gap: var(--space-sm) var(--space-md); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.remind-add .field { display: grid; gap: var(--space-2xs); }
+@media (max-width: 40rem) { .remind-add__fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .remind-add__title { grid-column: 1 / -1; } }
+.remind-list { list-style: none; margin: 0; padding: 0; }
+.remind { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; padding-block: var(--space-sm); border-block-end: 1px solid var(--color-rule); }
+.remind:last-child { border-block-end: 0; }
+.remind__when { display: grid; line-height: 1.25; }
+.remind__time { font-weight: 700; }
+.remind__day { color: var(--color-muted); font-size: var(--text-sm); }
+.remind__what { font-weight: 600; overflow-wrap: anywhere; }
+.remind__what a { color: inherit; }
+@media (max-width: 30rem) { .remind { grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: var(--space-sm); } }
+
+/* ---------- Home shortcut cards ---------- */
+.home-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); }
+.home-card { display: grid; gap: var(--space-2xs); align-content: start; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: var(--color-cotton, #fff); box-shadow: var(--edge-stock), var(--cast-stock-lift); color: var(--color-ink); text-decoration: none; min-height: 7.5rem; }
+.home-card:hover { box-shadow: var(--edge-stock), 0 6px 18px rgb(0 0 0 / 0.08); }
+.home-card__label { font-weight: 700; font-size: var(--text-sm); }
+.home-card__figure { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.05; }
+.home-card__figure small { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+.home-card__event { font-weight: 700; font-size: var(--text-md); line-height: 1.3; overflow-wrap: anywhere; margin-block-start: var(--space-2xs); }
+.home-card__sub { color: var(--color-muted); font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-width: 40rem) { .home-card { padding: var(--space-md); } }
+.gshop .field__help:empty, .remind-add .field__help:empty { display: none; }

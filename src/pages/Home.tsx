@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { calendarState, listEvents, type CalEvent } from '../lib/calendar'
 import { QuickAdd } from '../components/QuickAdd'
 import { Loaded } from '../components/States'
 import { useApp, useLoad } from '../lib/context'
@@ -12,6 +14,53 @@ function greeting() {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 const firstName = (n: string) => n.trim().split(/\s+/)[0] || 'there'
+
+/** Shortcuts to the groceries list and the next reminder, like a phone home screen. */
+function HomeCards() {
+  const load = useLoad((s) => s.groceryItems())
+  const [next, setNext] = useState<CalEvent | null | 'off'>('off')
+  useEffect(() => {
+    let live = true
+    // Only when the calendar is already allowed: the home page never asks.
+    calendarState().then((s) =>
+      s === 'granted'
+        ? listEvents(30).then((ev) => live && setNext(ev[0] ?? null), () => live && setNext('off'))
+        : undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  const todo = load.state === 'ready' ? load.data.filter((i) => !i.done) : []
+  const when = (e: CalEvent) => {
+    const d = new Date(e.allDay ? `${e.start}T00:00:00` : e.start)
+    const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+    return e.allDay ? day : `${day}, ${d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()}`
+  }
+  return (
+    <div className="home-cards">
+      <Link to="/groceries" className="home-card">
+        <span className="home-card__label">🛒 Groceries</span>
+        <span className="home-card__figure">{load.state === 'ready' ? todo.length : '–'}<small> {todo.length === 1 ? 'item' : 'items'}</small></span>
+        <span className="home-card__sub">{load.state !== 'ready' ? ' ' : todo.length ? todo.slice(0, 3).map((i) => i.name).join(', ') + (todo.length > 3 ? '…' : '') : 'Nothing to buy'}</span>
+      </Link>
+      <Link to="/reminders" className="home-card">
+        <span className="home-card__label">🔔 Coming up</span>
+        {next && next !== 'off' ? (
+          <>
+            <span className="home-card__event">{next.title}</span>
+            <span className="home-card__sub">{when(next)}</span>
+          </>
+        ) : (
+          <>
+            <span className="home-card__event">{next === null ? 'Nothing soon' : 'Your calendar'}</span>
+            <span className="home-card__sub">{next === null ? 'Next 30 days are clear' : 'Open reminders'}</span>
+          </>
+        )}
+      </Link>
+    </div>
+  )
+}
 
 export function Home() {
   const { household, me } = useApp()
@@ -63,6 +112,8 @@ export function Home() {
         </Loaded>
         <Link to={overviewHref} className="hero__link">See the overview</Link>
       </section>
+
+      <HomeCards />
 
       <div className="home__month">
         <div className="tabs" role="group" aria-label="Month">

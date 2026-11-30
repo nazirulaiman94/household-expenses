@@ -33,6 +33,8 @@ export interface Entry {
   /** Local date, YYYY-MM-DD. */
   date: string
   enteredBy: string
+  /** Id of an uploaded receipt (photo or PDF), when one was attached. */
+  receipt?: string | null
 }
 
 export interface Recurring {
@@ -50,6 +52,13 @@ export interface Goal {
   name: string
   target: number
   targetDate: string | null
+}
+
+/** One thing on the shared groceries list. */
+export interface GroceryItem {
+  id: string
+  name: string
+  done: boolean
 }
 
 export type NewEntry = Omit<Entry, 'id' | 'enteredBy'>

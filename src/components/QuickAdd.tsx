@@ -3,6 +3,7 @@ import { useApp } from '../lib/context'
 import { monthKey, monthRange, today } from '../lib/dates'
 import { money } from '../lib/money'
 import type { Kind } from '../lib/types'
+import { plainName } from '../lib/emoji'
 
 /** The fast entry form: amount first, one tap for the kind, stays open for the next entry. */
 /** After a save, `onSaved` gets the confirmation text and the entry's date; the caller closes the form and shows the result. */
@@ -18,7 +19,7 @@ export function QuickAdd({ onClose, onSaved, month, title = 'New entry' }: { onC
   const options = categories.filter((c) => c.kind === kind)
   const preferred = (k: Kind) => {
     const list = categories.filter((c) => c.kind === k)
-    return (list.find((c) => c.name === (k === 'expense' ? 'Groceries' : 'Salary')) ?? list[0])?.id ?? ''
+    return (list.find((c) => plainName(c.name) === (k === 'expense' ? 'Groceries' : 'Salary')) ?? list[0])?.id ?? ''
   }
   const [categoryId, setCategoryId] = useState(preferred('expense'))
   const [busy, setBusy] = useState(false)

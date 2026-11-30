@@ -131,6 +131,9 @@ export function Entries() {
                       <td className="nowrap area-date">{formatDay(e.date)}</td>
                       <th scope="row" className="area-what">
                         {e.note || catName(e.categoryId)}
+                        {e.receipt && store.receiptUrl(e.receipt) && (
+                          <a className="receipt-link" href={store.receiptUrl(e.receipt)} target="_blank" rel="noopener" aria-label="Open the receipt">🧾</a>
+                        )}
                         <span className="show-s muted small"> {catName(e.categoryId)}</span>
                       </th>
                       <td className="hide-s">{catName(e.categoryId)}</td>

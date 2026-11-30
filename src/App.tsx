@@ -11,7 +11,9 @@ import { Entries } from './pages/Entries'
 import { Home } from './pages/Home'
 import { Loans } from './pages/Loans'
 import { Overview } from './pages/Overview'
+import { Groceries } from './pages/Groceries'
 import { Regular } from './pages/Regular'
+import { Reminders } from './pages/Reminders'
 import { Savings } from './pages/Savings'
 import { Settings } from './pages/Settings'
 import { SignIn, Setup } from './pages/SignIn'
@@ -40,7 +42,9 @@ function Screens({ store }: { store: Store }) {
           <Route path="/entries" element={<Entries />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/regular" element={<Regular />} />
-            <Route path="/loans" element={<Loans />} />
+          <Route path="/loans" element={<Loans />} />
+          <Route path="/groceries" element={<Groceries />} />
+          <Route path="/reminders" element={<Reminders />} />
           <Route path="/savings" element={<Savings />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

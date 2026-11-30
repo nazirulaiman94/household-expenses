@@ -8,18 +8,21 @@ import { useApp } from '../lib/context'
 const LINKS = [
   { to: '/overview', label: 'Overview' },
   { to: '/entries', label: 'Entries' },
+  { to: '/groceries', label: 'Groceries' },
+  { to: '/reminders', label: 'Reminders' },
   { to: '/budgets', label: 'Categories' },
   { to: '/regular', label: 'Regular items' },
   { to: '/loans', label: 'Loans' },
   { to: '/savings', label: 'Savings' },
   { to: '/settings', label: 'Settings' },
 ]
-const MORE = ['/budgets', '/regular', '/loans', '/settings']
+const MORE = ['/reminders', '/savings', '/budgets', '/regular', '/loans', '/settings']
 
 const ico = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 const Icons = {
   overview: <svg {...ico}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>,
   entries: <svg {...ico}><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>,
+  groceries: <svg {...ico}><path d="M3 4h2.2l2.1 10.4a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" /><circle cx="9.5" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></svg>,
   savings: <svg {...ico}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>,
   more: <svg {...ico}><path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} /></svg>,
   plus: <svg {...ico} strokeWidth={2.2}><path d="M12 5v14M5 12h14" /></svg>,
@@ -105,7 +108,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <NavLink to="/overview" className="tabbar__item">{Icons.overview}<span>Overview</span></NavLink>
         <NavLink to="/entries" className="tabbar__item">{Icons.entries}<span>Entries</span></NavLink>
         <button type="button" className="tabbar__add" aria-label="Add an entry" aria-expanded={adding} onClick={() => { setMore(false); setAdding(true) }}>{Icons.plus}</button>
-        <NavLink to="/savings" className="tabbar__item">{Icons.savings}<span>Savings</span></NavLink>
+        <NavLink to="/groceries" className="tabbar__item">{Icons.groceries}<span>Groceries</span></NavLink>
         <button
           type="button"
           className={`tabbar__item${more || MORE.includes(pathname) ? ' active' : ''}`}

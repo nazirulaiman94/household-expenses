@@ -1,7 +1,7 @@
 import { advance, monthKey, today } from './dates'
 import type { Store } from './store'
 import { PRESET_CATEGORIES } from './store'
-import type { Category, Entry, Goal, Household, Loan, Member, Recurring } from './types'
+import type { Category, Entry, Goal, GroceryItem, Household, Loan, Member, Recurring } from './types'
 
 /**
  * Store for the claude.ai Artifact build. Data lives in the artifact's shared
@@ -79,12 +79,16 @@ const toCategory = (s: Snap): Category & { order: number } => {
 }
 const toEntry = (s: Snap): Entry => {
   const d = s.data() ?? {}
-  return { id: s.id, kind: kind(d.kind), amount: num(d.amount), categoryId: str(d.categoryId), note: str(d.note), date: str(d.date), enteredBy: str(d.enteredBy) }
+  return { id: s.id, kind: kind(d.kind), amount: num(d.amount), categoryId: str(d.categoryId), note: str(d.note), date: str(d.date), enteredBy: str(d.enteredBy), receipt: typeof d.receipt === 'string' ? d.receipt : null }
 }
 const toRecurring = (s: Snap): Recurring => {
   const d = s.data() ?? {}
   const cad = d.cadence === 'weekly' || d.cadence === 'yearly' ? d.cadence : 'monthly'
   return { id: s.id, name: str(d.name), kind: kind(d.kind), amount: num(d.amount), categoryId: str(d.categoryId), cadence: cad, nextDue: str(d.nextDue, today()) }
+}
+const toGrocery = (s: Snap): GroceryItem & { at: string } => {
+  const d = s.data() ?? {}
+  return { id: s.id, name: str(d.name), done: d.done === true, at: str(d.createdAt) }
 }
 const toGoal = (s: Snap): Goal => {
   const d = s.data() ?? {}
@@ -110,7 +114,10 @@ const strip = <T extends { id?: string }>(o: T) => {
   return rest as Record<string, unknown>
 }
 
-export function createDbStore(db: Db, user: User | null): Store & { setUp(): Promise<void>; subscribe(cb: () => void): () => void } {
+/** The slice of the `assets` capability this store uses. */
+export type Assets = { upload(b: Blob, o?: { type?: string }): Promise<{ id: string }> }
+
+export function createDbStore(db: Db, user: User | null, assets: Assets | null = null): Store & { setUp(): Promise<void>; subscribe(cb: () => void): () => void } {
   let myId: string | null | undefined
   const getMyId = async () => (myId === undefined ? (myId = (await user?.id()) ?? null) : myId)
   let joined = false
@@ -236,6 +243,30 @@ export function createDbStore(db: Db, user: User | null): Store & { setUp(): Pro
       }
       return added
     },
+    async groceryItems() {
+      const snap = await timed(db.collection('groceries').get())
+      return snap.docs
+        .map(toGrocery)
+        .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+        .map(({ at: _a, ...g }) => g)
+    },
+    async addGroceryItem(name) {
+      await timed(upsert('groceries', { name, done: false }))
+    },
+    async setGroceryDone(id, done) {
+      await timed(db.collection('groceries').doc(id).update({ done }))
+    },
+    async deleteGroceryItems(ids) {
+      await timed(Promise.all(ids.map((id) => db.collection('groceries').doc(id).delete())))
+    },
+    uploadReceipt: assets
+      ? async (file: File) => {
+          const type = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : 'image/jpeg')
+          const r = await timed(assets.upload(file, { type }))
+          return r.id
+        }
+      : undefined,
+    receiptUrl: (id) => `/_blob/${id}`,
     async goals() {
       const snap = await timed(db.collection('goals').get())
       return snap.docs.map(toGoal)
@@ -299,7 +330,7 @@ export function createDbStore(db: Db, user: User | null): Store & { setUp(): Pro
         clearTimeout(timer)
         timer = setTimeout(cb, 400)
       }
-      const offs = ['hh', 'categories', 'entries', 'recurring', 'goals', 'loans'].map((col) => {
+      const offs = ['hh', 'categories', 'entries', 'recurring', 'goals', 'loans', 'groceries'].map((col) => {
         let first = true
         return db.collection(col).onSnapshot(
           () => {

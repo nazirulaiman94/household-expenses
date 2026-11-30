@@ -190,6 +190,16 @@ export function createSupabaseStore(sb: SupabaseClient): Store {
       return added
     },
 
+    // The groceries list is kept in the claude.ai version for now; the Supabase tables come with go-live.
+    async groceryItems() {
+      return []
+    },
+    async addGroceryItem() {
+      throw new Error('The groceries list is not set up in this version yet.')
+    },
+    async setGroceryDone() {},
+    async deleteGroceryItems() {},
+    receiptUrl: () => '',
     async goals() {
       const h = await householdId()
       return (check(await sb.from('goals').select('*').eq('household_id', h).order('created_at')) as Row[]).map(toGoal)

@@ -5,6 +5,7 @@ import { monthKey, monthRange, today } from '../lib/dates'
 import { money } from '../lib/money'
 import { spendByCategory } from '../lib/stats'
 import type { Category, Kind } from '../lib/types'
+import { withEmoji } from '../lib/emoji'
 
 /** Budgets are paused for now (Nazirul, Nov 2026): categories only. Set to true to bring monthly budgets back. */
 const BUDGETS_ON = false
@@ -24,7 +25,7 @@ function BudgetRow({ c, spent }: { c: Category; spent: number | null }) {
     setError('')
     setState('saving')
     try {
-      await store.saveCategory({ id: c.id, name: name.trim(), kind: c.kind, budget: b })
+      await store.saveCategory({ id: c.id, name: withEmoji(name), kind: c.kind, budget: b })
       setState('saved')
       changed()
     } catch (e) {
@@ -82,7 +83,7 @@ function AddCategory() {
     ev.preventDefault()
     const form = ev.currentTarget
     const d = new FormData(form)
-    const name = String(d.get('name')).trim()
+    const name = withEmoji(String(d.get('name')))
     const raw = String(d.get('budget') ?? '').trim()
     const budget = raw ? Number(raw) : null
     const kind: Kind = 'expense'

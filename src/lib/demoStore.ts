@@ -1,7 +1,8 @@
 import { addDays, addMonths, advance, monthKey, today } from './dates'
 import type { Store } from './store'
 import { PRESET_CATEGORIES } from './store'
-import type { Category, Entry, Goal, Household, Loan, Recurring } from './types'
+import type { Category, Entry, Goal, GroceryItem, Household, Loan, Recurring } from './types'
+import { plainName } from './emoji'
 
 /**
  * A browser-only store so the draft runs before Supabase is connected.
@@ -17,6 +18,7 @@ interface DemoState {
   recurring: Recurring[]
   goals: Goal[]
   loans?: Loan[]
+  groceries?: GroceryItem[]
 }
 
 const KEY = 'household-expenses:demo:v4'
@@ -52,9 +54,9 @@ export function seedState(): DemoState {
   const categories: Category[] = PRESET_CATEGORIES.map((c, i) => ({
     ...c,
     id: `c${i + 1}`,
-    budget: budgets[c.name] ?? null,
+    budget: budgets[plainName(c.name)] ?? null,
   }))
-  const cat = (name: string) => categories.find((c) => c.name === name)!.id
+  const cat = (name: string) => categories.find((c) => plainName(c.name) === name)!.id
 
   const entries: Entry[] = []
   const now = today()
@@ -254,6 +256,22 @@ export function createDemoStore(): Store {
       st.goals = st.goals.filter((g) => g.id !== id)
       save()
     },
+    groceryItems: () => tick(structuredClone(s().groceries ?? [])),
+    async addGroceryItem(name) {
+      ;(s().groceries ??= []).push({ id: uid(), name, done: false })
+      save()
+    },
+    async setGroceryDone(id, done) {
+      const g = (s().groceries ?? []).find((x) => x.id === id)
+      if (g) g.done = done
+      save()
+    },
+    async deleteGroceryItems(ids) {
+      const st = s()
+      st.groceries = (st.groceries ?? []).filter((g) => !ids.includes(g.id))
+      save()
+    },
+    receiptUrl: () => '',
     loans: () => tick(structuredClone(s().loans ?? [])),
     async saveLoan(l) {
       const st = s()
